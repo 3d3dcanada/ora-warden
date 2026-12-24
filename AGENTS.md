@@ -19,7 +19,7 @@ local **broker** (the `ora-runtime` binary) that this server calls over HTTP.
 
 ## Build / run / test
 - Install: `python -m venv .venv && ./.venv/bin/pip install -e .`
-- Run the MCP server: `ora-warden` (stdio) — or register with a client: `claude mcp add ora-warden -- uvx ora-warden`.
+- Run the MCP server: `ora-warden` (stdio) — or register with a client: `claude mcp add ora-warden -- uvx --from git+https://github.com/3d3dcanada/ora-warden ora-warden`.
 - Smoke test: connect an MCP client and `list_tools()` — expect the 15 governance-core tools.
 - The broker must be running for the tools to do anything (`scripts/ora-warden-broker`).
 

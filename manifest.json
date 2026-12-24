@@ -3,8 +3,8 @@
   "name": "ora-warden",
   "display_name": "ORA Warden",
   "version": "0.1.0",
-  "description": "A fail-closed MCP server: governed shell, human approval queue, tamper-evident audit. Your agent can't delete, spend, or exfiltrate without your yes.",
-  "long_description": "ORA Warden sits between an AI agent and your machine. `shell` and `write_file` are audited and fail-closed — they BLOCK destructive commands (rm -rf, git reset, dd, sudo), secret paths (.ssh, .env, keyrings), and network exfiltration, rather than asking forgiveness afterwards. Anything that should be reviewed before it runs — deliverables, outreach, external sends, deploys, spends — goes through `propose` into a human approval queue, and nothing impactful happens without an explicit yes. Every state-changing action lands in a hash-chained audit log that `audit_verify` can prove has not been altered.\n\nLoopback only. Nothing leaves the box.",
+  "description": "A seat belt for local AI agents: an MCP server that screens shell commands, locks the network, and keeps a log that shows if anyone changed it.",
+  "long_description": "ORA Warden sits between an AI agent and your machine. `shell` and `write_file` go through a local broker that refuses the common destructive commands (rm -rf, git reset, dd, sudo) and the usual secret paths (.ssh, .env, keyrings), locks outgoing TCP connections, and writes every action to a hash-chained log. `audit_verify` tells you if that log was changed.\n\nIt is a seat belt, not a sandbox. It reads the words of a command, so a script or a program that the agent runs can still delete or read what your user account can. For work you do not trust, run the agent in a container or a separate account as well.\n\nThe approval queue tools (`propose`, `queue` and the rest) need the ORA operator service, which is not in this free package. Loopback only.",
   "author": {
     "name": "Randall Marshall",
     "email": "info@3d3d.ca",
@@ -56,7 +56,7 @@
     }
   },
   "tools": [
-    { "name": "shell", "description": "Run a shell command through the governed broker. Destructive and exfiltrating commands are blocked, not confirmed." },
+    { "name": "shell", "description": "Run a shell command through the local broker. Common destructive commands are refused, not confirmed." },
     { "name": "shell_destructive", "description": "Run a command the policy classes as destructive. Requires the operator to have said so explicitly." },
     { "name": "read_file", "description": "Read a file through the broker, with secret paths refused." },
     { "name": "write_file", "description": "Write a file through the broker. Audited, and refused for protected paths." },

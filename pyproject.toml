@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ora-warden"
 version = "0.1.0"
-description = "A fail-closed MCP server that gives local AI agents a governed shell, human approval queue, and tamper-evident audit — your agent can't delete, spend, or exfiltrate without your yes."
+description = "A seat belt for local AI agents: an MCP server that screens shell commands, locks the network, and keeps a log that shows if anyone changed it."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }

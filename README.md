@@ -2,12 +2,28 @@
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-**A fail-closed MCP server for local AI agents. Your agent does the work; you keep the keys.**
+**A seat belt for local AI agents. It screens shell commands, locks the network, and keeps a log that shows if anyone changed it.**
 
-ORA Warden gives MCP clients a governed shell, governed file read/write, a human approval queue,
-and a tamper-evident audit log. Destructive commands, secret paths, and off-box exfiltration are
-blocked by the local broker by default. Human-authorized actions require an operator token and fail
-closed without it.
+ORA Warden gives MCP clients a screened shell, screened file read/write, and a tamper-evident audit
+log. The local broker refuses the common destructive commands and the usual secret paths, and it locks
+outgoing TCP connections. `shell_destructive` needs an operator token and refuses without one.
+
+### What it does not do
+
+Read this before you rely on it.
+
+- **It is not a sandbox.** It reads the words of a command. A script, an interpreter such as Python,
+  or a less common spelling of the same command can still delete, move, empty or read any file your
+  user account can. That includes keys and shell startup files reached through the shell.
+- **The network lock covers TCP.** UDP is not locked.
+- **The log shows tampering, it does not prevent it.** If something edits the log, `audit_verify`
+  reports that the chain is broken.
+- **The approval queue is not in this package.** `propose`, `queue`, `proposals_list`, `proposal_get`,
+  `proposal_approve`, `proposal_reject` and `proposal_execute` need the ORA operator service. Without
+  it they return an error.
+
+For work you do not trust, also run the agent in a container, a virtual machine or a separate user
+account. ORA Warden catches honest mistakes on top of that.
 
 ORA Warden is local-first and loopback-only. It is a leash for one developer's agent, not an
 enterprise MCP gateway or cloud control plane.
@@ -37,12 +53,12 @@ blocks a request, or returns `403`/`409`, ORA Warden surfaces that as a blocked/
 
 | Tool | What it does |
 | --- | --- |
-| `shell` | Runs a shell command through the governed, audited broker. |
-| `shell_destructive` | Runs a deliberately destructive command only with an operator token. |
+| `shell` | Runs a shell command through the broker, which screens and logs it. |
+| `shell_destructive` | Runs a command the broker knows as destructive, only with an operator token. |
 | `read_file` / `write_file` | Reads or writes local files through approved-path and secret-path policy. |
-| `propose` | Queues an impactful action for human review instead of doing it directly. |
-| `queue` / `proposals_list` / `proposal_get` | Inspects the approval queue. |
-| `proposal_approve` / `proposal_reject` / `proposal_execute` | Operator-token gated proposal disposition. |
+| `propose` | Queues an action for human review (needs the ORA operator service). |
+| `queue` / `proposals_list` / `proposal_get` | Inspects the approval queue (needs the ORA operator service). |
+| `proposal_approve` / `proposal_reject` / `proposal_execute` | Decides a proposal, with an operator token (needs the ORA operator service). |
 | `audit_verify` / `audit_sth` / `audit_recent` | Verifies and inspects the tamper-evident audit log. |
 | `health` | Checks broker and approval queue liveness. |
 
@@ -57,12 +73,6 @@ Install the MCP bridge straight from GitHub. There is no PyPI package and there 
 uvx --from git+https://github.com/3d3dcanada/ora-warden ora-warden
 # or, for a persistent install:
 pipx install git+https://github.com/3d3dcanada/ora-warden
-```
-
-Or install it persistently:
-
-```bash
-pipx install ora-warden
 ```
 
 Install the broker separately. ORA Warden expects the `ora-runtime` broker binary on `PATH`, or at
@@ -115,7 +125,7 @@ Codex uses `~/.codex/config.toml` or trusted project-scoped `.codex/config.toml`
 ```toml
 [mcp_servers.ora-warden]
 command = "uvx"
-args = ["ora-warden"]
+args = ["--from", "git+https://github.com/3d3dcanada/ora-warden", "ora-warden"]
 startup_timeout_sec = 20
 tool_timeout_sec = 180
 
@@ -225,13 +235,13 @@ ORA Warden is designed around conservative failure:
 
 | Control | Behavior |
 | --- | --- |
-| Destructive commands | Ordinary `shell` calls are broker-screened; destructive intent requires `shell_destructive` and an operator token. |
-| Secret paths | Credential material such as `.ssh`, `.gnupg`, `.env`, keyrings, and shell startup files are policy-protected by the broker. |
-| Egress | Governed shell egress is locked by the broker/runtime layer. |
+| Destructive commands | The broker refuses the common ones in `shell` by their words. `shell_destructive` needs an operator token. Scripts and interpreters are not covered. |
+| Secret paths | `read_file` and `write_file` refuse credential material such as `.ssh`, `.gnupg`, `.env`, keyrings, and shell startup files. The shell can still reach them. |
+| Egress | Outgoing TCP from the screened shell is locked by the broker/runtime layer. UDP is not. |
 | Loopback-only bridge | The Python bridge refuses configured broker/operator URLs outside localhost/127.0.0.1/::1. |
 | Broker blocks | Broker `403` and `409` responses become `BLOCKED by ORA Warden` results and are not retried around. |
 | Audit | Governed actions are appended to a tamper-evident audit log that can be verified with `audit_verify` and summarized with `audit_sth`. |
-| Human approval | `propose` queues work; approve/reject/execute paths are operator-token gated. |
+| Human approval | Needs the ORA operator service, not included here. Approve, reject and execute need an operator token. |
 
 ## ORA Warden vs enterprise MCP gateways
 
@@ -239,7 +249,7 @@ ORA Warden is designed around conservative failure:
 | --- | --- | --- |
 | Primary user | Individual developer/operator | Teams and organizations |
 | Deployment | Local stdio bridge plus loopback broker | Hosted gateway or control plane |
-| Policy model | Fail-closed local governance floors | Centralized policy, RBAC, identity, federation |
+| Policy model | Local rules that refuse when in doubt or when the broker is down | Centralized policy, RBAC, identity, federation |
 | Setup | `pipx install git+https://github.com/3d3dcanada/ora-warden` plus local broker | Admin-managed deployment and client routing |
 | Data path | Local machine, loopback bridge | Often cloud-mediated or gateway-mediated |
 | Best fit | Guarding one agent on one workstation | Governing many users, servers, and identities |

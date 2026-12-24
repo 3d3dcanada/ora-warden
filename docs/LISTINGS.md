@@ -15,12 +15,12 @@ name: **Randall Marshall / 3D3D**.
 **Name:** ORA Warden
 
 **One-liner (≤100 chars):**
-> A fail-closed MCP server: your AI agent can't delete, spend, or exfiltrate without your yes.
+> A seat belt for local AI agents: screened shell, locked network, tamper-evident log.
 
 **Short description (≤300 chars):**
-> ORA Warden gives any AI agent a governed shell, file access, human approval queue, and
-> tamper-evident audit log. Destructive commands, secret files, and network exfiltration are blocked
-> by default. Local-first, loopback only. Works with Claude Desktop, Cursor, Cline, Claude Code.
+> ORA Warden screens an AI agent's shell and file calls on your own machine. Common destructive
+> commands and secret files are refused, outgoing TCP is locked, and every action goes in a log that
+> shows tampering. A seat belt, not a sandbox. Claude Desktop, Cursor, Cline, Claude Code.
 
 **Long description:** use the README intro + the tools table.
 
