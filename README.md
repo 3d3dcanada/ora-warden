@@ -1,5 +1,6 @@
 # ORA Warden
 
+[![CI](https://github.com/3d3dcanada/ora-warden/actions/workflows/ci.yml/badge.svg)](https://github.com/3d3dcanada/ora-warden/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 **A seat belt for local AI agents. It screens shell commands, locks the network, and keeps a log that shows if anyone changed it.**
